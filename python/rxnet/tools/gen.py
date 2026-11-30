@@ -695,10 +695,13 @@ def _tla_guard_var(guard: str) -> str:
     return "".join(w.capitalize() for w in guard.split("_"))
 
 
-def generate_tla(spec: FsmSpec) -> str:
+def generate_tla(spec: FsmSpec, source: str | None = None,
+                 regen: str | None = None) -> str:
     """Emit ``<name>.tla`` — always regenerated, never edit by hand."""
     N = spec.name
     module = f"{N}_fsm"
+    source = source or f"{N}.yaml"
+    regen = regen or f"python -m rxnet.tools.gen {N}.yaml"
 
     guard_vars = [_tla_guard_var(g) for g in spec.guards]
     all_vars = ["state"] + guard_vars
@@ -710,7 +713,7 @@ def generate_tla(spec: FsmSpec) -> str:
         f"\\* SPDX-License-Identifier: {SPDX}",
         "\\*",
         "\\* GENERATED — do not edit by hand.",
-        f"\\* Source: {N}.yaml   (regenerate with: python -m rxnet.tools.gen {N}.yaml)",
+        f"\\* Source: {source}   (regenerate with: {regen})",
         "\\*",
         "\\* Guards are modelled as nondeterministic boolean environment variables.",
         "\\* This gives a conservative over-approximation: TLC explores all possible",

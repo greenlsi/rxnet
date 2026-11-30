@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -336,7 +337,8 @@ multiple formats are separated by '---' on stdout:
 
     outputs = []
     if args.tla:
-        outputs.append(generate_tla(spec))
+        regen = shlex.join(["rxnet-extract", src_file.name, *clang_args, "--tla"])
+        outputs.append(generate_tla(spec, source=src_file.name, regen=regen))
     if args.dot:
         outputs.append(generate_dot(spec))
     if args.mermaid:

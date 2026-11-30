@@ -169,3 +169,18 @@ def test_integration_cli_py(monkeypatch, capsys):
     assert "digraph" in out
     assert "OFF" in out
     assert "button_pressed" in out
+
+
+def test_tla_header_names_real_source(tmp_path, capsys):
+    from rxnet.tools.extract_c import main
+
+    src = tmp_path / "lamp.py"
+    src.write_text(
+        "LAMP_STATE_OFF = 0\nLAMP_STATE_ON = 1\n"
+        "T = [Transition(LAMP_STATE_OFF, LAMP_STATE_ON)]\n"
+        'm = Machine(name="lamp", state=LAMP_STATE_OFF)\n'
+    )
+    assert main([str(src), "--tla"]) == 0
+    out = capsys.readouterr().out
+    assert "Source: lamp.py   (regenerate with: rxnet-extract lamp.py --tla)" in out
+    assert "lamp.yaml" not in out

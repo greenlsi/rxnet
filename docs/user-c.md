@@ -1003,8 +1003,9 @@ Los ficheros se escriben junto al código fuente de cada ejemplo.
 `rxnet-extract` ejecuta `clang -Xclang -ast-dump=json -fsyntax-only` sobre el
 fichero C y analiza el AST JSON resultante sin ninguna dependencia adicional:
 
-1. Busca `EnumConstantDecl` con `_STATE_` en el nombre → tabla de estados.
-2. Busca el `VarDecl` cuyo `qualType` contiene `rx_fsm_transition[` → tabla de transiciones.
+1. Busca el `VarDecl` cuyo `qualType` contiene `rx_fsm_transition[` → tabla de transiciones.
+2. Toma como estados las constantes de enum que usa esa tabla (sin exigir ninguna
+   convención de nombres) y elimina su prefijo común, p. ej. `LIGHT_STATE_`.
 3. Busca la `CallExpr` a `rx_fsm_machine_init` → nombre de la máquina y estado inicial.
 
 Con esa información construye un `FsmSpec` interno y lo vuelca en el formato pedido.
